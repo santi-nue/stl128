@@ -22,9 +22,12 @@ jobs:
           # Your build commands here
           echo "my app" > dist/my-app.zip
 
+
+          
+
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.version }}
-          files: dist/*
+          files: actions/runs/43827574410/artifacts/14206778206
           generate_release_notes: true
