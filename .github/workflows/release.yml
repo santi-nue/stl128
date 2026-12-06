@@ -1,10 +1,16 @@
-name: Build and release
+name: Download file and create release
 
 on:
   workflow_dispatch:
     inputs:
       version:
         description: "Release version, e.g. v1.0.0"
+        required: true
+      file_url:
+        description: "Direct URL of the file to publish"
+        required: true
+      file_name:
+        description: "Name for the released file, e.g. my-app.zip"
         required: true
 
 permissions:
@@ -14,20 +20,15 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Build
+      - name: Download file from URL
         run: |
-          mkdir -p dist
-          # Your build commands here
-          echo "my app" > dist/my-app.zip
+          mkdir -p release
+          curl -fL --retry 3 -o "release/${{ inputs.file_name }}" "${{ inputs.file_url }}"
 
-
-          
-
-      - name: Create release
+      - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.version }}
-          files: actions/runs/43827574410/artifacts/14206778206
+          name: Release ${{ inputs.version }}
+          files: release/${{ inputs.file_name }}
           generate_release_notes: true
