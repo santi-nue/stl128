@@ -1,4 +1,4 @@
-name: Download file and create release
+name: Publish uploaded file as release
 
 on:
   workflow_dispatch:
@@ -6,11 +6,8 @@ on:
       version:
         description: "Release version, e.g. v1.0.0"
         required: true
-      file_url:
-        description: "Direct URL of the file to publish"
-        required: true
       file_name:
-        description: "Name for the released file, e.g. my-app.zip"
+        description: "Uploaded file name, e.g. my-app.zip"
         required: true
 
 permissions:
@@ -20,15 +17,19 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Download file from URL
+      - uses: actions/checkout@v4
+
+      - name: Check file exists
         run: |
-          mkdir -p release
-          curl -fL --retry 3 -o "release/${{ inputs.file_name }}" "${{ inputs.file_url }}"
+          test -f "${{ inputs.file_name }}" || {
+            echo "File not found: ${{ inputs.file_name }}"
+            exit 1
+          }
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.version }}
           name: Release ${{ inputs.version }}
-          files: release/${{ inputs.file_name }}
+          files: ${{ inputs.file_name }}
           generate_release_notes: true
